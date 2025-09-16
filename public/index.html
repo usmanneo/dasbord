@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H4K3R Tools - Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <i class="fas fa-shield-alt"></i>
+                <h2>H4K3R Tools</h2>
+            </div>
+            <div class="loading-spinner"></div>
+            <p>Initializing Dashboard...</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-shield-alt"></i>
+            <span>H4K3R Tools</span>
+            <span class="version">v3.0</span>
+        </div>
+        <div class="nav-controls">
+            <div class="server-status" id="serverStatus">
+                <div class="status-indicator online"></div>
+                <span>Online</span>
+            </div>
+            <button class="nav-btn" id="refreshBtn" title="Refresh Data">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <button class="nav-btn" id="settingsBtn" title="Settings">
+                <i class="fas fa-cog"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-menu">
+                <div class="menu-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item" data-section="tools">
+                    <i class="fas fa-tools"></i>
+                    <span>Tools Management</span>
+                    <span class="count" id="toolsCount">0</span>
+                </div>
+                <div class="menu-item" data-section="icons">
+                    <i class="fas fa-images"></i>
+                    <span>Icons Manager</span>
+                </div>
+                <div class="menu-item" data-section="devices">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>Connected Devices</span>
+                    <span class="count" id="devicesCount">0</span>
+                </div>
+                <div class="menu-item" data-section="analytics">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </div>
+                <div class="menu-item" data-section="api">
+                    <i class="fas fa-code"></i>
+                    <span>API Documentation</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <div class="section-header">
+                    <h1>Dashboard Overview</h1>
+                    <p>Monitor your H4K3R Tools server performance and statistics</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalToolsCount">-</h3>
+                            <p>Total Tools</p>
+                            <span class="stat-change positive" id="toolsChange">+12%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="connectedDevicesCount">-</h3>
+                            <p>Connected Devices</p>
+                            <span class="stat-change positive" id="devicesChange">+5</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-images"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="iconsCount">-</h3>
+                            <p>Icons Uploaded</p>
+                            <span class="stat-change positive" id="iconsChange">+8</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="serverUptime">-</h3>
+                            <p>Server Uptime</p>
+                            <span class="stat-change neutral" id="uptimeStatus">Running</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="activity-section">
+                    <div class="section-title">
+                        <h2>Recent Activity</h2>
+                        <button class="btn-secondary" id="clearActivityBtn">Clear All</button>
+                    </div>
+                    <div class="activity-list" id="activityList">
+                        <!-- Activity items will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h2>Quick Actions</h2>
+                    <div class="actions-grid">
+                        <button class="action-btn" onclick="showSection('tools')">
+                            <i class="fas fa-plus"></i>
+                            <span>Add New Tool</span>
+                        </button>
+                        <button class="action-btn" onclick="showSection('icons')">
+                            <i class="fas fa-upload"></i>
+                            <span>Upload Icon</span>
+                        </button>
+                        <button class="action-btn" onclick="exportData()">
+                            <i class="fas fa-download"></i>
+                            <span>Export Data</span>
+                        </button>
+                        <button class="action-btn" onclick="showApiDocs()">
+                            <i class="fas fa-book"></i>
+                            <span>API Docs</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tools Management Section -->
+            <section id="tools" class="content-section">
+                <div class="section-header">
+                    <h1>Tools Management</h1>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="toolsSearch" placeholder="Search tools...">
+                        </div>
+                        <select id="categoryFilter" class="form-select">
+                            <option value="">All Categories</option>
+                        </select>
+                        <button class="btn-primary" id="addToolBtn">
+                            <i class="fas fa-plus"></i> Add Tool
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tools Grid -->
+                <div class="tools-grid" id="toolsGrid">
+                    <!-- Tools will be populated by JavaScript -->
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="toolsPagination">
+                    <!-- Pagination will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Icons Manager Section -->
+            <section id="icons" class="content-section">
+                <div class="section-header">
+                    <h1>Icons Manager</h1>
+                    <p>Upload and manage icons for your tools</p>
+                </div>
+
+                <!-- Upload Area -->
+                <div class="upload-section">
+                    <div class="upload-area" id="iconUploadArea">
+                        <div class="upload-content">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Upload Icon</h3>
+                            <p>Drop files here or click to browse</p>
+                            <span class="upload-note">PNG, JPG, SVG (max 5MB)</span>
+                        </div>
+                        <input type="file" id="iconInput" accept="image/*" multiple hidden>
+                    </div>
+                    
+                    <div class="upload-options">
+                        <div class="form-group">
+                            <label for="iconToolSelect">Associate with Tool:</label>
+                            <select id="iconToolSelect" class="form-select">
+                                <option value="">Select a tool (optional)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Icons Grid -->
+                <div class="icons-section">
+                    <h2>Uploaded Icons</h2>
+                    <div class="icons-grid" id="iconsGrid">
+                        <!-- Icons will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Devices Section -->
+            <section id="devices" class="content-section">
+                <div class="section-header">
+                    <h1>Connected Devices</h1>
+                    <p>Monitor devices accessing your API</p>
+                </div>
+
+                <div class="devices-list" id="devicesList">
+                    <!-- Devices will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics" class="content-section">
+                <div class="section-header">
+                    <h1>Analytics & Statistics</h1>
+                    <p>Detailed insights into your server performance</p>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="chart-card">
+                        <h3>Requests Over Time</h3>
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-line"></i>
+                            <p>Chart visualization coming soon</p>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>Popular Tools</h3>
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-pie"></i>
+                            <p>Usage statistics coming soon</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- API Documentation Section -->
+            <section id="api" class="content-section">
+                <div class="section-header">
+                    <h1>API Documentation</h1>
+                    <p>Complete guide to using the H4K3R Tools API</p>
+                </div>
+
+                <div class="api-docs">
+                    <div class="api-section">
+                        <h2>Base URL</h2>
+                        <div class="code-block">
+                            <code id="apiBaseUrl">https://h4k3rtools.onrender.com/api</code>
+                            <button class="copy-btn" onclick="copyToClipboard('apiBaseUrl')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="api-section">
+                        <h2>Endpoints</h2>
+                        <div class="endpoints-list">
+                            <div class="endpoint">
+                                <div class="method get">GET</div>
+                                <code>/api/tools</code>
+                                <span class="description">Get all tools</span>
+                            </div>
+                            <div class="endpoint">
+                                <div class="method get">GET</div>
+                                <code>/api/tools/:id</code>
+                                <span class="description">Get tool by ID</span>
+                            </div>
+                            <div class="endpoint">
+                                <div class="method post">POST</div>
+                                <code>/api/tools</code>
+                                <span class="description">Create new tool</span>
+                            </div>
+                            <div class="endpoint">
+                                <div class="method put">PUT</div>
+                                <code>/api/tools/:id</code>
+                                <span class="description">Update tool</span>
+                            </div>
+                            <div class="endpoint">
+                                <div class="method delete">DELETE</div>
+                                <code>/api/tools/:id</code>
+                                <span class="description">Delete tool</span>
+                            </div>
+                            <div class="endpoint">
+                                <div class="method post">POST</div>
+                                <code>/api/upload-icon</code>
+                                <span class="description">Upload icon</span>
+                            </div>
+                            <div class="endpoint">
+                                <div class="method get">GET</div>
+                                <code>/api/status</code>
+                                <span class="description">Server status</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Tool Modal -->
+    <div id="toolModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Tool</h2>
+                <button class="modal-close" id="closeModalBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="toolForm">
+                    <div class="form-group">
+                        <label for="toolName">Tool Name *</label>
+                        <input type="text" id="toolName" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="toolCategory">Category *</label>
+                            <select id="toolCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="mobile">Mobile</option>
+                                <option value="network">Network</option>
+                                <option value="security">Security</option>
+                                <option value="ai">AI & ML</option>
+                                <option value="social">Social</option>
+                                <option value="messaging">Messaging</option>
+                                <option value="surveillance">Surveillance</option>
+                                <option value="malware">Malware</option>
+                                <option value="crypto">Crypto</option>
+                                <option value="web">Web</option>
+                                <option value="forensics">Forensics</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="toolUrl">Tool URL</label>
+                            <input type="url" id="toolUrl" placeholder="https://example.com">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="toolDescription">Description</label>
+                        <textarea id="toolDescription" rows="3" placeholder="Brief description of the tool"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="toolIconUrl">Icon URL</label>
+                        <input type="url" id="toolIconUrl" placeholder="https://example.com/icon.png">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="toolTags">Tags (comma separated)</label>
+                            <input type="text" id="toolTags" placeholder="tag1, tag2, tag3">
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="toolFeatured">
+                                <span class="checkmark"></span>
+                                Featured Tool
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+                <button type="submit" class="btn-primary" form="toolForm" id="saveToolBtn">Save Tool</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
